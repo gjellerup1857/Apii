@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/anomalyco/opencode"><img alt="Version" src="https://img.shields.io/badge/version-1.0.10-0ea5e9?style=flat-square"></a>
+  <a href="CHANGELOG.md"><img alt="Version" src="https://img.shields.io/badge/version-1.0.10-0ea5e9?style=flat-square"></a>
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-22c55e?style=flat-square"></a>
   <a href="https://developer.chrome.com/docs/extensions/mv3/"><img alt="Manifest V3" src="https://img.shields.io/badge/manifest-v3-8b5cf6?style=flat-square"></a>
   <a href=".github/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/badge/CI-passing-22c55e?style=flat-square"></a>
@@ -14,9 +14,11 @@
 </p>
 
 <p align="center">
-  <b>自動擷取網頁中所有 <code>fetch</code> / <code>XHR</code> 的請求參數與後端回應</b><br>
-  浮動面板（類 MetaMask）· 獨立分頁 · 側邊欄 · 懸浮可拖曳縮放 · RWD
+  <b>無需開啟 DevTools，自動擷取網頁中所有 <code>fetch</code> / <code>XHR</code> 的請求參數與後端回應</b><br>
+  Brave / Chrome · Manifest V3 · 零依賴 Vanilla JS · 浮動面板 · 獨立分頁 · 原生側邊欄 · 頁內懸浮拖曳
 </p>
+
+> **核心說明**：**Apii** 是一款專為 Brave／Chrome 打造的零依賴 Manifest V3 瀏覽器擴充功能（純原生 JavaScript），讓開發者無需反覆開啟 DevTools Network 面板，即可即時自動擷取網頁中所有 `fetch` 與 `XHR` 請求參數、標頭及後端回應。核心亮點包含類 MetaMask 浮動面板、獨立雙欄分頁、原生側邊欄與頁內可拖曳縮放懸浮面板四種即時同步 RWD 視圖，並提供分頁隔離、SPA 導航自動清空、僅 API／同源篩選、一鍵複製 cURL、匯出 JSON 與全本地隱私儲存。
 
 <p align="center">
   <a href="#-功能特色">功能</a> •
@@ -33,10 +35,10 @@
 
 | 分類 | 說明 |
 |------|------|
-| **自動攔截** | 注入 `MAIN world` 覆寫 `window.fetch` 與 `XMLHttpRequest`，完整取得 `method/url/queryParams/requestHeaders/requestBody/responseHeaders/responseBody/status/duration/type`，支援 `JSON/FormData/URLSearchParams/Blob/ArrayBuffer`，`>50KB` 自動截斷 |
-| **四種呈現** | `popup` 380×600 浮動面板（類 MetaMask）· `fullpage` RWD 雙欄分頁 · `sidepanel` `chrome.sidePanel` 窄版 · `floating-panel` 頁面內懸浮（可拖曳、右下/右/下縮放、📌 置頂、最小化） |
-| **即時同步** | `background` Service Worker 寫 `chrome.storage.local`（最多 1000 筆）並 `broadcast`，所有視圖 `runtime.onMessage` + `storage.onChanged` 即時更新，徽章顯示數量 |
-| **篩選搜尋** | All / Fetch / XHR / Error / Success，網域與 Method 下拉，關鍵字涵蓋 `URL/Body/Headers` |
+| **自動攔截** | 注入 `MAIN world` 覆寫 `window.fetch` 與 `XMLHttpRequest`，完整取得 `method/url/queryParams/requestHeaders/requestBody/responseHeaders/responseBody/status/duration/type`，支援 `JSON/FormData/URLSearchParams/Blob/ArrayBuffer`，擷取 `>20KB`、寫入儲存 `>8KB` 自動截斷並短時間去重 |
+| **四種呈現** | `popup` 400×600 浮動面板（類 MetaMask）· `fullpage` RWD 雙欄分頁 · `sidepanel` `chrome.sidePanel` 窄版 · `floating-panel` 頁面內懸浮（預設 400×680，支援鎖定／解鎖拖曳、右下/右/下縮放 `320–900 × 400–800`、📌 置頂、最小化） |
+| **即時同步** | `background` Service Worker 寫入 `chrome.storage.local`（最多保留 300 筆、UI 單次渲染最新 150 筆）並 `broadcast`，按分頁隔離且於導航／SPA 換頁自動清空，所有視圖 `runtime.onMessage` + `storage.onChanged` 即時更新，分頁徽章顯示數量 |
+| **篩選搜尋** | All / Fetch / XHR / Error / Success、僅 API / 僅同源過濾、網域與 Method 下拉，關鍵字涵蓋 `URL/Body/Headers` |
 | **詳情** | Query Params / Request Headers / Request Body / Response Headers / Response Body（JSON 深色 `pre`、自動換行），一鍵複製、複製 cURL，單欄位 `>0.5vh` 預設收合，僅收內容不遮標題 |
 | **RWD** | `>1024px: 420px+1fr` · `≤768px: 單欄+Drawer` · `≤420px/側欄: 320px 單欄`，`flex-shrink:0 + overflow-wrap:anywhere` 確保不壓縮不溢出 |
 | **工具** | 匯出 JSON、清空、啟用開關、徽章 `999+` |
@@ -88,12 +90,12 @@ cd Apii
 
 ```
 Apii/
-├─ manifest.json              # MV3, permissions: storage/tabs/sidePanel/activeTab/scripting
-├─ background.js              # Service Worker：儲存、徽章、訊息路由
+├─ manifest.json              # MV3, permissions: storage/tabs/sidePanel/activeTab/scripting/webNavigation
+├─ background.js              # Service Worker：儲存、分頁隔離與導航清空、徽章、訊息路由
 ├─ content.js                 # ISOLATED：注入 injected.js，橋接 postMessage
 ├─ injected.js                # MAIN：patch fetch/XHR
 ├─ floating-panel.js/.css     # 懸浮 drag/resize/pin/minimize（content_scripts idle）
-├─ popup.html/.css/.js        # 380×600 浮動面板
+├─ popup.html/.css/.js        # 400×600 浮動面板
 ├─ fullpage.html/.css/.js     # 完整頁 RWD
 ├─ sidepanel.html             # 側邊欄（複用 fullpage）
 ├─ icons/                     # 16/48/128
@@ -145,13 +147,13 @@ zip -r dist/Apii.zip . -x "*.git*" "*.DS_Store" "dist/*" "*.zip"
 
 ## 🌐 English
 
-**Apii** — Capture every `fetch`/`XHR` request params and response in Brave/Chrome, with MetaMask-like popup, standalone tab, sidePanel and draggable floating overlay (pin, resize, minimize), fully RWD.
+**Apii** is a zero-dependency Manifest V3 browser extension for Brave and Chrome (built with Vanilla JavaScript) that automatically captures every `fetch` and `XHR` request's parameters, headers, and responses—without opening DevTools. It features four real-time synced RWD views (MetaMask-style popup, standalone dual-pane tab, native `sidePanel`, and draggable/resizable in-page floating overlay), per-tab isolation with SPA auto-clear, API/same-origin filtering, one-click Copy as cURL, JSON export, and strictly local privacy-first storage.
 
-- **Intercept**: `MAIN world` monkey-patch, `clone().text()` + `JSON.parse`, 50KB truncate
-- **Views**: popup 380×600 · fullpage grid · sidePanel · floating (iframe→popup, drag/resize/pin)
-- **Sync**: `background` storage + broadcast, badge `999+`
+- **Intercept**: `MAIN world` monkey-patch, `clone().text()` + `JSON.parse`, 20KB capture / 8KB storage truncation, short-window dedup
+- **Views**: popup 400×600 · fullpage grid · sidePanel · floating overlay (400×680 default, lock/unlock drag & resize, pin, minimize)
+- **Sync**: `background` `chrome.storage.local` (up to 300 logs, renders latest 150) + broadcast, per-tab isolation & SPA auto-clear, badge `999+`
 - **Install**: `brave://extensions` → Developer → Load unpacked
-- **Stack**: Vanilla JS, MV3, no deps
+- **Stack**: Vanilla JS, Manifest V3, zero dependencies
 
 See English docs in `docs/` and `README` above. PRs welcome!
 ---
